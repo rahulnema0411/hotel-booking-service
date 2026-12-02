@@ -1,16 +1,14 @@
 package com.example.hotelbooking.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -23,14 +21,17 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.example.hotelbooking.DateRange;
 import com.example.hotelbooking.booking.BookingService.Cancellation;
 import com.example.hotelbooking.booking.model.Booking;
-import com.example.hotelbooking.booking.model.RefundPolicy;
+import com.example.hotelbooking.booking.refund.RefundPolicy;
 import com.example.hotelbooking.booking.repository.BookingRepository;
 import com.example.hotelbooking.booking.repository.DatabaseBookingRepository;
+import com.example.hotelbooking.common.DateRange;
+import com.example.hotelbooking.common.error.InvalidInputException;
+import com.example.hotelbooking.common.error.NotFoundException;
+import com.example.hotelbooking.common.error.RoomUnavailableException;
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.RoomType;
+import com.example.hotelbooking.property.model.RoomType;
 import com.example.hotelbooking.property.repository.DatabasePropertyRepository;
 import com.example.hotelbooking.property.repository.PropertyRepository;
 
@@ -40,8 +41,10 @@ class BookingServiceTest {
 
 	private final PropertyRepository properties = new DatabasePropertyRepository();
 	private final BookingRepository bookings = new DatabaseBookingRepository();
+	private final List<BigDecimal> refundsIssued = new ArrayList<>();
 	private final BookingService bookingService = new BookingService(properties, bookings,
 			new AvailabilityService(bookings), RefundPolicy.fullRefundBeforeCheckIn(),
+			(bookingId, amount) -> refundsIssued.add(amount),
 			Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 	private final RoomType singleRoom = new RoomType(UUID.randomUUID(), "Deluxe", 2, 1, new BigDecimal("1000"));
 
@@ -63,7 +66,7 @@ class BookingServiceTest {
 	void rejectsOverlappingBookingForLastRoom() {
 		book(stay(10, 12));
 
-		assertThatIllegalStateException().isThrownBy(() -> book(stay(11, 13)));
+		assertThatExceptionOfType(RoomUnavailableException.class).isThrownBy(() -> book(stay(11, 13)));
 	}
 
 	@Test
@@ -75,14 +78,26 @@ class BookingServiceTest {
 
 	@Test
 	void rejectsMoreGuestsThanRoomAllows() {
-		assertThatIllegalArgumentException()
+		assertThatExceptionOfType(InvalidInputException.class)
 			.isThrownBy(() -> bookingService.book(singleRoom.id(), "Asha", stay(10, 12), 3));
 	}
 
 	@Test
+	void rejectsCheckInBeforeToday() {
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> book(stay(-1, 2)));
+	}
+
+	@Test
 	void rejectsUnknownRoomType() {
-		assertThatThrownBy(() -> bookingService.book(UUID.randomUUID(), "Asha", stay(10, 12), 1))
-			.isInstanceOf(NoSuchElementException.class);
+		assertThatExceptionOfType(NotFoundException.class)
+			.isThrownBy(() -> bookingService.book(UUID.randomUUID(), "Asha", stay(10, 12), 1));
+	}
+
+	@Test
+	void confirmsPendingBooking() {
+		Booking booking = book(stay(10, 12));
+
+		assertThat(bookingService.confirmPayment(booking.getId()).getStatus()).isEqualTo(Booking.Status.CONFIRMED);
 	}
 
 	@Test
@@ -97,20 +112,22 @@ class BookingServiceTest {
 	@Test
 	void refundsConfirmedBookingCancelledBeforeCheckIn() {
 		Booking booking = book(stay(10, 12));
-		booking.confirm();
+		bookingService.confirmPayment(booking.getId());
 
 		Cancellation cancellation = bookingService.cancel(booking.getId());
 
 		assertThat(cancellation.status()).isEqualTo(Booking.Status.CANCELLED);
 		assertThat(cancellation.refundAmount()).isEqualByComparingTo("2000");
+		assertThat(refundsIssued).singleElement().satisfies(amount -> assertThat(amount).isEqualByComparingTo("2000"));
 	}
 
 	@Test
 	void doesNotRefundOnOrAfterCheckIn() {
 		Booking booking = book(stay(0, 2));
-		booking.confirm();
+		bookingService.confirmPayment(booking.getId());
 
 		assertThat(bookingService.cancel(booking.getId()).refundAmount()).isEqualByComparingTo("0");
+		assertThat(refundsIssued).isEmpty();
 	}
 
 	@Test
@@ -118,6 +135,7 @@ class BookingServiceTest {
 		Booking booking = book(stay(10, 12));
 
 		assertThat(bookingService.cancel(booking.getId()).refundAmount()).isEqualByComparingTo("0");
+		assertThat(refundsIssued).isEmpty();
 	}
 
 	@Test
@@ -130,7 +148,7 @@ class BookingServiceTest {
 				book(stay(10, 12));
 				return true;
 			}
-			catch (IllegalStateException exception) {
+			catch (RoomUnavailableException exception) {
 				return false;
 			}
 		};

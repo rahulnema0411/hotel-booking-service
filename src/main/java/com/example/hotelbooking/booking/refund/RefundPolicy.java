@@ -1,7 +1,9 @@
-package com.example.hotelbooking.booking.model;
+package com.example.hotelbooking.booking.refund;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import com.example.hotelbooking.booking.model.Booking;
 
 @FunctionalInterface
 public interface RefundPolicy {

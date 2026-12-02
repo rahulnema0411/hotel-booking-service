@@ -12,11 +12,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.hotelbooking.property.PropertyService;
+import com.example.hotelbooking.property.model.Amenity;
 import com.example.hotelbooking.property.model.Owner;
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.Amenity;
-import com.example.hotelbooking.property.model.Property.RoomType;
-import com.example.hotelbooking.property.model.SearchCriteria;
+import com.example.hotelbooking.property.model.RoomType;
+import com.example.hotelbooking.property.search.SearchCriteria;
 
 @RestController
 @RequestMapping("/api")

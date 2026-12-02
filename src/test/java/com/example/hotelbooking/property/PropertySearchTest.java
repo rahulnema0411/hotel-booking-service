@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -12,20 +13,20 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.example.hotelbooking.DateRange;
 import com.example.hotelbooking.booking.AvailabilityService;
 import com.example.hotelbooking.booking.BookingService;
 import com.example.hotelbooking.booking.model.Booking;
-import com.example.hotelbooking.booking.model.RefundPolicy;
+import com.example.hotelbooking.booking.refund.RefundPolicy;
 import com.example.hotelbooking.booking.repository.BookingRepository;
 import com.example.hotelbooking.booking.repository.DatabaseBookingRepository;
+import com.example.hotelbooking.common.DateRange;
+import com.example.hotelbooking.property.model.Amenity;
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.Amenity;
-import com.example.hotelbooking.property.model.Property.RoomType;
-import com.example.hotelbooking.property.model.SearchCriteria;
+import com.example.hotelbooking.property.model.RoomType;
 import com.example.hotelbooking.property.repository.DatabaseOwnerRepository;
 import com.example.hotelbooking.property.repository.DatabasePropertyRepository;
 import com.example.hotelbooking.property.repository.PropertyRepository;
+import com.example.hotelbooking.property.search.SearchCriteria;
 import com.example.hotelbooking.property.search.SearchFilters;
 
 class PropertySearchTest {
@@ -37,7 +38,8 @@ class PropertySearchTest {
 	private final BookingRepository bookings = new DatabaseBookingRepository();
 	private final AvailabilityService availability = new AvailabilityService(bookings);
 	private final BookingService bookingService = new BookingService(properties, bookings, availability,
-			RefundPolicy.fullRefundBeforeCheckIn(), Clock.systemUTC());
+			RefundPolicy.fullRefundBeforeCheckIn(), (bookingId, amount) -> {
+			}, Clock.fixed(CHECK_IN.minusDays(5).atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
 	private final SearchFilters filters = new SearchFilters();
 	private final PropertyService propertyService = new PropertyService(new DatabaseOwnerRepository(), properties,
 			List.of(filters.byCity(), filters.byLocality(), filters.byGuests(), filters.byPrice(), filters.byAmenities(),

@@ -1,12 +1,12 @@
-package com.example.hotelbooking.property.model;
+package com.example.hotelbooking.property.search;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Set;
 
-import com.example.hotelbooking.DateRange;
-import com.example.hotelbooking.property.model.Property.Amenity;
+import com.example.hotelbooking.common.DateRange;
+import com.example.hotelbooking.property.model.Amenity;
 
 public record SearchCriteria(String city, String locality, LocalDate checkIn, LocalDate checkOut, Integer guests,
 		BigDecimal minPrice, BigDecimal maxPrice, Set<Amenity> amenities, Integer minStars) {

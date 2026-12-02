@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Repository;
 
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.RoomType;
+import com.example.hotelbooking.property.model.RoomType;
 
 @Repository
 public class DatabasePropertyRepository implements PropertyRepository {

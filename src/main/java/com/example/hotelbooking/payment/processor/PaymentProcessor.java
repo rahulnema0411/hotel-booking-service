@@ -2,17 +2,17 @@ package com.example.hotelbooking.payment.processor;
 
 import java.math.BigDecimal;
 
-public interface PaymentProcessor {
+import com.example.hotelbooking.payment.model.PaymentMethod;
 
-	enum Method {
-		CARD, UPI, WALLET
-	}
+public interface PaymentProcessor {
 
 	record Charge(boolean successful, String reference) {
 	}
 
-	Method method();
+	PaymentMethod method();
 
 	Charge charge(BigDecimal amount);
+
+	String refund(String chargeReference, BigDecimal amount);
 
 }

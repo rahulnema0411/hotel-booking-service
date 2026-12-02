@@ -9,10 +9,10 @@ import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.hotelbooking.DateRange;
 import com.example.hotelbooking.booking.BookingService;
 import com.example.hotelbooking.booking.BookingService.Cancellation;
 import com.example.hotelbooking.booking.model.Booking;
+import com.example.hotelbooking.common.DateRange;
 
 @RestController
 @RequestMapping("/api/bookings")

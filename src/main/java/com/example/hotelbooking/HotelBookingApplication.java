@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 
-import com.example.hotelbooking.booking.model.RefundPolicy;
+import com.example.hotelbooking.booking.refund.RefundPolicy;
 
 @SpringBootApplication
 public class HotelBookingApplication {

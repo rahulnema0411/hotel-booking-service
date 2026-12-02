@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.example.hotelbooking.DateRange;
+import com.example.hotelbooking.common.DateRange;
+import com.example.hotelbooking.common.error.InvalidStateException;
 
 public class Booking {
 
@@ -31,7 +32,7 @@ public class Booking {
 
 	public void requirePendingPayment() {
 		if (status != Status.PENDING_PAYMENT) {
-			throw new IllegalStateException("Booking is " + status);
+			throw new InvalidStateException("Booking is " + status);
 		}
 	}
 
@@ -42,7 +43,7 @@ public class Booking {
 
 	public void cancel() {
 		if (status == Status.CANCELLED) {
-			throw new IllegalStateException("Booking is already cancelled");
+			throw new InvalidStateException("Booking is already cancelled");
 		}
 		status = Status.CANCELLED;
 	}

@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.example.hotelbooking.DateRange;
 import com.example.hotelbooking.booking.model.Booking;
 import com.example.hotelbooking.booking.repository.BookingRepository;
+import com.example.hotelbooking.common.DateRange;
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.RoomType;
-import com.example.hotelbooking.property.model.SearchCriteria;
+import com.example.hotelbooking.property.model.RoomType;
+import com.example.hotelbooking.property.search.SearchCriteria;
 import com.example.hotelbooking.property.search.SearchFilter;
 
 @Service

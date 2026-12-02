@@ -1,47 +1,57 @@
 package com.example.hotelbooking.payment;
 
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.example.hotelbooking.booking.BookingService;
 import com.example.hotelbooking.booking.model.Booking;
-import com.example.hotelbooking.booking.repository.BookingRepository;
+import com.example.hotelbooking.common.error.InvalidStateException;
+import com.example.hotelbooking.payment.model.Payment;
+import com.example.hotelbooking.payment.model.PaymentMethod;
 import com.example.hotelbooking.payment.processor.PaymentProcessor;
-import com.example.hotelbooking.payment.processor.PaymentProcessor.Charge;
-import com.example.hotelbooking.payment.processor.PaymentProcessor.Method;
+import com.example.hotelbooking.payment.processor.ProcessorRegistry;
+import com.example.hotelbooking.payment.repository.PaymentRepository;
 
 @Service
 public class PaymentService {
 
-	public record Receipt(UUID bookingId, Method method, boolean successful, String reference,
+	public record Receipt(UUID paymentId, UUID bookingId, PaymentMethod method, boolean successful, String reference,
 			Booking.Status bookingStatus) {
 	}
 
-	private final BookingRepository bookings;
-	private final Map<Method, PaymentProcessor> processors = new EnumMap<>(Method.class);
+	private final BookingService bookingService;
+	private final PaymentRepository payments;
+	private final RefundService refundService;
+	private final ProcessorRegistry processors;
 
-	public PaymentService(BookingRepository bookings, List<PaymentProcessor> processors) {
-		this.bookings = bookings;
-		processors.forEach(processor -> this.processors.put(processor.method(), processor));
+	public PaymentService(BookingService bookingService, PaymentRepository payments, RefundService refundService,
+			ProcessorRegistry processors) {
+		this.bookingService = bookingService;
+		this.payments = payments;
+		this.refundService = refundService;
+		this.processors = processors;
 	}
 
-	public Receipt pay(UUID bookingId, Method method) {
-		PaymentProcessor processor = processors.get(method);
-		if (processor == null) {
-			throw new IllegalArgumentException("Unsupported payment method " + method);
+	public Receipt pay(UUID bookingId, PaymentMethod method) {
+		PaymentProcessor processor = processors.forMethod(method);
+		Booking booking = bookingService.requirePendingPayment(bookingId);
+		Payment payment = payments.save(
+				new Payment(bookingId, method, booking.getAmount(), processor.charge(booking.getAmount())));
+		if (payment.isSuccessful()) {
+			booking = confirmOrRefund(payment);
 		}
-		Booking booking = bookings.findById(bookingId).orElseThrow();
-		synchronized (booking) {
-			booking.requirePendingPayment();
-			Charge charge = processor.charge(booking.getAmount());
-			if (charge.successful()) {
-				booking.confirm();
-				bookings.save(booking);
-			}
-			return new Receipt(bookingId, method, charge.successful(), charge.reference(), booking.getStatus());
+		return new Receipt(payment.getId(), bookingId, method, payment.isSuccessful(),
+				payment.getChargeReference(), booking.getStatus());
+	}
+
+	private Booking confirmOrRefund(Payment payment) {
+		try {
+			return bookingService.confirmPayment(payment.getBookingId());
+		}
+		catch (InvalidStateException exception) {
+			refundService.refund(payment, payment.getAmount());
+			throw exception;
 		}
 	}
 

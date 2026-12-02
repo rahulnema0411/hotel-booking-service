@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.hotelbooking.payment.PaymentService;
 import com.example.hotelbooking.payment.PaymentService.Receipt;
-import com.example.hotelbooking.payment.processor.PaymentProcessor.Method;
+import com.example.hotelbooking.payment.model.PaymentMethod;
 
 @RestController
 public class PaymentController {
@@ -27,7 +27,7 @@ public class PaymentController {
 		return paymentService.pay(bookingId, request.method());
 	}
 
-	record PaymentRequest(@NotNull Method method) {
+	record PaymentRequest(@NotNull PaymentMethod method) {
 	}
 
 }

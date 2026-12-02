@@ -1,7 +1,7 @@
 package com.example.hotelbooking.booking.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -9,7 +9,8 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.example.hotelbooking.DateRange;
+import com.example.hotelbooking.common.DateRange;
+import com.example.hotelbooking.common.error.InvalidStateException;
 
 class BookingTest {
 
@@ -32,21 +33,21 @@ class BookingTest {
 	void cannotConfirmTwice() {
 		booking.confirm();
 
-		assertThatIllegalStateException().isThrownBy(booking::confirm);
+		assertThatExceptionOfType(InvalidStateException.class).isThrownBy(booking::confirm);
 	}
 
 	@Test
 	void cannotConfirmCancelledBooking() {
 		booking.cancel();
 
-		assertThatIllegalStateException().isThrownBy(booking::confirm);
+		assertThatExceptionOfType(InvalidStateException.class).isThrownBy(booking::confirm);
 	}
 
 	@Test
 	void cannotCancelTwice() {
 		booking.cancel();
 
-		assertThatIllegalStateException().isThrownBy(booking::cancel);
+		assertThatExceptionOfType(InvalidStateException.class).isThrownBy(booking::cancel);
 	}
 
 	@Test

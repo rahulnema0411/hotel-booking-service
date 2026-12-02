@@ -1,8 +1,7 @@
 package com.example.hotelbooking.property.search;
 
 import com.example.hotelbooking.property.model.Property;
-import com.example.hotelbooking.property.model.Property.RoomType;
-import com.example.hotelbooking.property.model.SearchCriteria;
+import com.example.hotelbooking.property.model.RoomType;
 
 @FunctionalInterface
 public interface SearchFilter {

@@ -1,11 +1,13 @@
-package com.example.hotelbooking;
+package com.example.hotelbooking.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
+
+import com.example.hotelbooking.common.error.InvalidInputException;
 
 class DateRangeTest {
 
@@ -13,13 +15,13 @@ class DateRangeTest {
 
 	@Test
 	void rejectsCheckOutNotAfterCheckIn() {
-		assertThatIllegalArgumentException().isThrownBy(() -> new DateRange(DEC_10, DEC_10));
-		assertThatIllegalArgumentException().isThrownBy(() -> new DateRange(DEC_10, DEC_10.minusDays(1)));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> new DateRange(DEC_10, DEC_10));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> new DateRange(DEC_10, DEC_10.minusDays(1)));
 	}
 
 	@Test
 	void rejectsMissingDates() {
-		assertThatIllegalArgumentException().isThrownBy(() -> new DateRange(DEC_10, null));
+		assertThatExceptionOfType(InvalidInputException.class).isThrownBy(() -> new DateRange(DEC_10, null));
 	}
 
 	@Test
