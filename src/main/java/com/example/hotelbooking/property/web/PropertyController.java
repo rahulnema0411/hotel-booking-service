@@ -48,14 +48,14 @@ public class PropertyController {
 	record OwnerRequest(@NotBlank String name) {
 	}
 
-	record PropertyRequest(@NotBlank String name, @NotBlank String city, @NotBlank String locality, int starRating,
+	record PropertyRequest(@NotBlank String name, @NotBlank String city, @NotBlank String locality,
 			Set<Amenity> amenities, @NotEmpty List<@Valid RoomRequest> roomTypes) {
 
 		Property toProperty(UUID ownerId) {
 			List<RoomType> rooms = roomTypes.stream()
 				.map(room -> new RoomType(UUID.randomUUID(), room.name(), room.maxGuests(), room.totalRooms(), room.pricePerNight()))
 				.toList();
-			return new Property(UUID.randomUUID(), ownerId, name, city, locality, starRating, amenities, rooms);
+			return new Property(UUID.randomUUID(), ownerId, name, city, locality, null, amenities, rooms);
 		}
 
 	}

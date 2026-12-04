@@ -39,7 +39,6 @@ curl -X POST localhost:8080/api/owners/{ownerId}/properties \
         "name": "Taj Goa",
         "city": "Goa",
         "locality": "Candolim",
-        "starRating": 5,
         "amenities": ["WIFI", "POOL"],
         "roomTypes": [
           { "name": "Suite", "maxGuests": 2, "totalRooms": 3, "pricePerNight": 5000 }

@@ -30,7 +30,7 @@ import com.example.hotelbooking.property.search.SearchCriteria;
 class PropertyControllerTest {
 
 	private static final String PROPERTY_JSON = """
-			{ "name": "Taj Goa", "city": "Goa", "locality": "Candolim", "starRating": 5,
+			{ "name": "Taj Goa", "city": "Goa", "locality": "Candolim",
 			  "roomTypes": [ { "name": "Suite", "maxGuests": 2, "totalRooms": 3, "pricePerNight": 5000 } ] }
 			""";
 

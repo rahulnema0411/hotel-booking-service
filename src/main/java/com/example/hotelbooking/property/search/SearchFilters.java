@@ -37,7 +37,8 @@ public class SearchFilters {
 
 	@Bean
 	public SearchFilter byStars() {
-		return (property, room, criteria) -> criteria.minStars() == null || property.starRating() >= criteria.minStars();
+		return (property, room, criteria) -> criteria.minStars() == null
+				|| property.starRating() != null && property.starRating() >= criteria.minStars();
 	}
 
 }
