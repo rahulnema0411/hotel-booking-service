@@ -46,7 +46,7 @@ public class BookingService {
 
 	public Booking book(UUID roomTypeId, String guestName, DateRange stay, int guests) {
 		RoomType room = properties.findRoomType(roomTypeId)
-			.orElseThrow(() -> new NotFoundException("Room type not found"));
+				.orElseThrow(() -> new NotFoundException("Room type not found"));
 		if (guests > room.maxGuests()) {
 			throw new InvalidInputException("This room fits at most " + room.maxGuests() + " guests");
 		}
@@ -69,25 +69,21 @@ public class BookingService {
 
 	public Booking confirmPayment(UUID bookingId) {
 		Booking booking = find(bookingId);
-		synchronized (booking) {
-			booking.confirm();
-			return bookings.save(booking);
-		}
+		booking.confirm();
+		return bookings.save(booking);
 	}
 
 	public Cancellation cancel(UUID bookingId) {
 		Booking booking = find(bookingId);
-		synchronized (booking) {
-			BigDecimal refund = booking.getStatus() == Booking.Status.CONFIRMED
-					? refundPolicy.refundFor(booking, LocalDate.now(clock))
-					: BigDecimal.ZERO;
-			if (refund.signum() > 0) {
-				refunds.refund(bookingId, refund);
-			}
-			booking.cancel();
-			bookings.save(booking);
-			return new Cancellation(bookingId, booking.getStatus(), refund);
+		BigDecimal refund = booking.getStatus() == Booking.Status.CONFIRMED
+				? refundPolicy.refundFor(booking, LocalDate.now(clock))
+				: BigDecimal.ZERO;
+		if (refund.signum() > 0) {
+			refunds.refund(bookingId, refund);
 		}
+		booking.cancel();
+		bookings.save(booking);
+		return new Cancellation(bookingId, booking.getStatus(), refund);
 	}
 
 	public Booking find(UUID bookingId) {
